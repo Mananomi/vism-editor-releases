@@ -1,0 +1,28 @@
+name: Publish V-ism Editor release assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch, verify, and attach both files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          curl -fsSL --retry 5 --retry-delay 5 -X POST -o out/V-ism-Editor-Setup-1.0.0.exe "https://temp.sh/xGvZN/V-ism-Editor-Setup-1.0.0.exe"
+          echo "eeb63bf3543ac4af6c84bcbee400b710bc4f0084c971f82037fe0f51122fcf35  out/V-ism-Editor-Setup-1.0.0.exe" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-delay 5 -X POST -o out/V-ism-Editor-1.0.0-win-x64.zip "https://temp.sh/Ehzwa/V-ism-Editor-1.0.0-win-x64.zip"
+          echo "940e91d7770ba47ae9fc08982173f1d17572f1b6b364d803e5ddfb0deca043ed  out/V-ism-Editor-1.0.0-win-x64.zip" | sha256sum -c -
+          ls -lh out
+          gh release upload v1.0.0 out/V-ism-Editor-Setup-1.0.0.exe out/V-ism-Editor-1.0.0-win-x64.zip --repo Mananomi/vism-editor-releases --clobber
